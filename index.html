@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="随手扫">
+<meta name="theme-color" content="#111418">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>随手扫</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#111418;color:#f2f4f7;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+  overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+body{position:fixed;inset:0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+[hidden]{display:none!important}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;min-height:50px}
+header .t{font-size:17px;font-weight:600;white-space:nowrap}
+.seg{display:flex;background:#23282f;border-radius:9px;padding:2px}
+.seg button{padding:7px 11px;border-radius:7px;font-size:14px;color:#aeb6c2;white-space:nowrap}
+.seg button.on{background:#3b82f6;color:#fff;font-weight:600}
+#stage{position:relative;flex:1;min-height:0;background:#000;overflow:hidden}
+#video{width:100%;height:100%;object-fit:contain;display:block}
+#live{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#live polygon{fill:rgba(59,130,246,.18);stroke:#3b82f6;stroke-width:3;stroke-linejoin:round}
+#nocam{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:18px;padding:30px;text-align:center;color:#aeb6c2;font-size:15px;line-height:1.6}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+#flash.on{opacity:.8;transition:none}
+.big{background:#3b82f6;color:#fff;font-size:17px;font-weight:600;padding:14px 28px;border-radius:14px}
+#strip{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;height:92px;flex:none;-webkit-overflow-scrolling:touch}
+#strip:empty::after{content:"拍好的页面会出现在这里，点一下可以调整";color:#6b7480;font-size:13px;margin:auto}
+.th{position:relative;flex:none;width:58px;height:76px;border-radius:6px;overflow:hidden;background:#23282f}
+.th img{width:100%;height:100%;object-fit:cover;display:block;background:#fff}
+.th .n{position:absolute;left:3px;bottom:3px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;
+  padding:1px 5px;border-radius:8px}
+.spin{position:absolute;inset:0;margin:auto;width:22px;height:22px;border:3px solid #556;border-top-color:#fff;
+  border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#controls{display:flex;align-items:center;justify-content:space-around;padding:4px 20px;flex:none}
+#controls .side{width:76px;height:44px;border-radius:12px;background:#23282f;font-size:14px}
+#shutter{width:70px;height:70px;border-radius:50%;background:#fff;border:5px solid #111418;
+  box-shadow:0 0 0 3px #fff}
+#shutter:active{transform:scale(.93)}
+#actions{display:flex;gap:8px;padding:10px 12px 10px;flex:none}
+#actions button{flex:1;height:48px;border-radius:12px;background:#23282f;font-size:15px;font-weight:600}
+#actions button.pri{background:#3b82f6;color:#fff}
+#actions button.sm{flex:0 0 64px;color:#f87171;font-weight:500}
+#actions button:disabled{opacity:.4}
+/* viewer */
+#viewer{background:#111418;z-index:5}
+#viewer header button{font-size:16px;padding:8px 6px;color:#60a5fa}
+#viewer header button.danger{color:#f87171}
+#vStage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}
+#vImg{max-width:100%;max-height:100%;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.5)}
+#cropBox{position:relative;touch-action:none}
+#cropBox img{width:100%;height:100%;display:block;pointer-events:none}
+#cropBox svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#cPoly{fill:rgba(59,130,246,.15);stroke:#3b82f6;stroke-width:2.5;vector-effect:non-scaling-stroke}
+.hd{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;touch-action:none}
+.hd::after{content:"";position:absolute;inset:13px;border-radius:50%;background:#fff;border:3px solid #3b82f6;
+  box-shadow:0 1px 4px rgba(0,0,0,.5)}
+#loupe{position:absolute;top:10px;left:10px;width:120px;height:120px;border-radius:50%;border:3px solid #fff;
+  box-shadow:0 2px 10px rgba(0,0,0,.6);z-index:3;pointer-events:none}
+#vBusy{position:absolute;inset:0;background:rgba(17,20,24,.55);display:flex;align-items:center;justify-content:center;font-size:15px}
+#vBar{flex:none;padding:10px 12px 14px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.row{display:flex;gap:8px;width:100%}
+.row button{flex:1;height:46px;border-radius:12px;background:#23282f;font-size:15px}
+.row button.pri{background:#3b82f6;color:#fff;font-weight:600}
+#vBar .seg{align-self:stretch}
+#vBar .seg button{flex:1;padding:10px 4px;font-size:15px}
+.tip{font-size:13px;color:#8b94a1}
+/* misc */
+.ghost{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-10px;top:-10px}
+#toast{position:absolute;left:50%;bottom:calc(190px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:rgba(0,0,0,.85);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:20;
+  opacity:0;transition:opacity .25s;pointer-events:none;max-width:86%;text-align:center}
+#toast.on{opacity:1}
+#dialog{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:28px}
+#dialog .box{background:#23282f;border-radius:16px;padding:22px;width:100%;max-width:340px;text-align:center}
+#dialog p{margin:0 0 18px;font-size:16px;line-height:1.5}
+#dialog .row button{background:#343b45}
+#dialog .row button.pri{background:#3b82f6}
+</style>
+</head>
+<body>
+
+<div id="main" class="screen">
+  <header>
+    <span class="t" id="title">随手扫</span>
+    <div class="seg" id="modes">
+      <button data-f="bw">黑白</button><button data-f="gray">灰度</button><button data-f="color">彩色</button><button data-f="orig">原图</button>
+    </div>
+  </header>
+  <div id="stage">
+    <video id="video" playsinline muted autoplay></video>
+    <svg id="live"><polygon id="livePoly" points=""/></svg>
+    <div id="nocam" hidden>
+      <div id="nocamMsg"></div>
+      <button class="big" id="nocamBtn">拍照</button>
+    </div>
+    <div id="flash"></div>
+  </div>
+  <div id="strip"></div>
+  <div id="controls">
+    <button class="side" id="btnAlbum">相册</button>
+    <button id="shutter" aria-label="拍照"></button>
+    <button class="side" id="btnHD">高清拍</button>
+  </div>
+  <div id="actions">
+    <button class="pri" id="btnSave" disabled>存到照片</button>
+    <button id="btnPdf" disabled>导出 PDF</button>
+    <button class="sm" id="btnClear" disabled>清空</button>
+  </div>
+</div>
+
+<div id="viewer" class="screen" hidden>
+  <header>
+    <button id="vBack">‹ 返回</button>
+    <span class="t" id="vTitle"></span>
+    <button id="vDel" class="danger">删除</button>
+  </header>
+  <div id="vStage">
+    <img id="vImg" alt="">
+    <div id="cropBox" hidden>
+      <img id="cImg" alt="">
+      <svg viewBox="0 0 1000 1000" preserveAspectRatio="none"><polygon id="cPoly" points=""/></svg>
+      <div class="hd" data-i="0"></div><div class="hd" data-i="1"></div><div class="hd" data-i="2"></div><div class="hd" data-i="3"></div>
+    </div>
+    <canvas id="loupe" width="240" height="240" hidden></canvas>
+    <div id="vBusy" hidden>处理中…</div>
+  </div>
+  <div id="vBar">
+    <div id="vNormal" style="display:contents">
+      <div class="seg" id="vModes">
+        <button data-f="bw">黑白</button><button data-f="gray">灰度</button><button data-f="color">彩色</button><button data-f="orig">原图</button>
+      </div>
+      <div class="row"><button id="vCrop">调整边角</button><button id="vRot">旋转 90°</button></div>
+    </div>
+    <div id="vCropBar" style="display:contents" hidden>
+      <div class="tip">拖动四个圆点，对准纸张的四个角</div>
+      <div class="row"><button id="cCancel">取消</button><button id="cFull">选整张</button><button class="pri" id="cOk">确定</button></div>
+    </div>
+  </div>
+</div>
+
+<input class="ghost" type="file" id="inCam" accept="image/*" capture="environment" tabindex="-1">
+<input class="ghost" type="file" id="inAlbum" accept="image/*" multiple tabindex="-1">
+<div id="toast"></div>
+<div id="dialog" hidden><div class="box"><p id="dlgMsg"></p><div class="row"><button id="dlgNo">关闭</button><button class="pri" id="dlgYes">保存 / 分享</button></div></div></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const MAXSRC = 3840;   // 原图最长边上限（像素）
+const MAXOUT = 2600;   // 扫描结果最长边上限
+const tick = (ms = 30) => new Promise(r => setTimeout(r, ms));
+const toBlob = (cv, type, q) => new Promise(r => cv.toBlob(r, type, q));
+
+/* ================= 边缘识别 ================= */
+const detCv = document.createElement('canvas');
+const detCtx = detCv.getContext('2d', { willReadFrequently: true });
+
+function boxBlur(g, w, h) {
+  const t = new Float32Array(g.length), o = new Float32Array(g.length);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    t[i] = (g[y * w + Math.max(0, x - 1)] + g[i] + g[y * w + Math.min(w - 1, x + 1)]) / 3;
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    o[i] = (t[Math.max(0, y - 1) * w + x] + t[i] + t[Math.min(h - 1, y + 1) * w + x]) / 3;
+  }
+  return o;
+}
+function otsu(g) {
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < g.length; i++) hist[Math.min(255, g[i] | 0)]++;
+  let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+  let sumB = 0, wB = 0, best = 0, thr = 127;
+  for (let i = 0; i < 256; i++) {
+    wB += hist[i]; if (!wB) continue;
+    const wF = g.length - wB; if (!wF) break;
+    sumB += i * hist[i];
+    const mB = sumB / wB, mF = (sum - sumB) / wF, v = wB * wF * (mB - mF) * (mB - mF);
+    if (v > best) { best = v; thr = i; }
+  }
+  return thr;
+}
+// 在 mask(1=候选) 里找最大的连通块，返回面积和每行左右端点
+function largestComponent(mask, w, h) {
+  const n = w * h, seen = new Uint8Array(n), stack = new Int32Array(n);
+  let bestSeed = -1, bestArea = 0;
+  const flood = (seed, mark, rows) => {
+    let sp = 0, area = 0; stack[sp++] = seed; mark[seed] = 1;
+    while (sp) {
+      const p = stack[--sp]; area++;
+      const x = p % w, y = (p - x) / w;
+      if (rows) { if (x < rows[y * 2]) rows[y * 2] = x; if (x > rows[y * 2 + 1]) rows[y * 2 + 1] = x; }
+      if (x > 0 && mask[p - 1] && !mark[p - 1]) { mark[p - 1] = 1; stack[sp++] = p - 1; }
+      if (x < w - 1 && mask[p + 1] && !mark[p + 1]) { mark[p + 1] = 1; stack[sp++] = p + 1; }
+      if (y > 0 && mask[p - w] && !mark[p - w]) { mark[p - w] = 1; stack[sp++] = p - w; }
+      if (y < h - 1 && mask[p + w] && !mark[p + w]) { mark[p + w] = 1; stack[sp++] = p + w; }
+    }
+    return area;
+  };
+  for (let i = 0; i < n; i++) if (mask[i] && !seen[i]) {
+    const a = flood(i, seen, null);
+    if (a > bestArea) { bestArea = a; bestSeed = i; }
+  }
+  if (bestSeed < 0) return null;
+  const rows = new Int32Array(h * 2);
+  for (let y = 0; y < h; y++) { rows[y * 2] = w; rows[y * 2 + 1] = -1; }
+  flood(bestSeed, new Uint8Array(n), rows);
+  const pts = [];
+  for (let y = 0; y < h; y++) if (rows[y * 2 + 1] >= 0) {
+    const a = rows[y * 2], b = rows[y * 2 + 1] + 1;
+    pts.push([a, y], [b, y], [a, y + 1], [b, y + 1]);
+  }
+  return { area: bestArea, pts };
+}
+function convexHull(pts) {
+  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  lo.pop(); up.pop();
+  return lo.concat(up);
+}
+function lineX(p1, p2, p3, p4) {
+  const den = (p1[0] - p2[0]) * (p3[1] - p4[1]) - (p1[1] - p2[1]) * (p3[0] - p4[0]);
+  if (Math.abs(den) < 1e-9) return null;
+  const t = ((p1[0] - p3[0]) * (p3[1] - p4[1]) - (p1[1] - p3[1]) * (p3[0] - p4[0])) / den;
+  return [p1[0] + t * (p2[0] - p1[0]), p1[1] + t * (p2[1] - p1[1])];
+}
+// 把凸多边形一条条"并边"，直到只剩 4 条边（得到包住它的最小四边形）
+function reduceToQuad(P) {
+  P = P.slice();
+  while (P.length > 4) {
+    const m = P.length; let best = -1, bestA = Infinity, bestX = null;
+    for (let i = 0; i < m; i++) {
+      const a = P[(i - 1 + m) % m], b = P[i], c = P[(i + 1) % m], d = P[(i + 2) % m];
+      const X = lineX(a, b, d, c); if (!X) continue;
+      if ((X[0] - b[0]) * (b[0] - a[0]) + (X[1] - b[1]) * (b[1] - a[1]) < 0) continue;
+      if ((X[0] - c[0]) * (c[0] - d[0]) + (X[1] - c[1]) * (c[1] - d[1]) < 0) continue;
+      const area = Math.abs((X[0] - b[0]) * (c[1] - b[1]) - (X[1] - b[1]) * (c[0] - b[0])) / 2;
+      if (area < bestA) { bestA = area; best = i; bestX = X; }
+    }
+    if (best < 0) return null;
+    if (best === m - 1) { P[m - 1] = bestX; P.shift(); } else P.splice(best, 2, bestX);
+  }
+  return P.length === 4 ? P : null;
+}
+const polyArea = q => { let a = 0; for (let i = 0; i < q.length; i++) { const p = q[i], n = q[(i + 1) % q.length]; a += p[0] * n[1] - n[0] * p[1]; } return Math.abs(a) / 2; };
+function orderCorners(q) {
+  const cx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4, cy = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4;
+  q = q.slice().sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
+  let k = 0; for (let i = 1; i < 4; i++) if (q[i][0] + q[i][1] < q[k][0] + q[k][1]) k = i;
+  return [q[k], q[(k + 1) % 4], q[(k + 2) % 4], q[(k + 3) % 4]];   // 左上、右上、右下、左下
+}
+function evalQuad(comp, w, h, shrink) {
+  if (!comp) return null;
+  const hull = convexHull(comp.pts); if (hull.length < 4) return null;
+  let q = reduceToQuad(hull); if (!q) return null;
+  const qa = polyArea(q), frac = qa / (w * h);
+  if (frac < 0.08 || frac > 0.97) return null;
+  const fill = comp.area / qa; if (fill < 0.8) return null;
+  for (const p of q) if (p[0] < -0.08 * w || p[0] > 1.08 * w || p[1] < -0.08 * h || p[1] > 1.08 * h) return null;
+  return { q: orderCorners(q), score: fill * fill * Math.sqrt(frac) };
+}
+// 把四条边各自沿垂直方向微调，贴到最明显的那条边缘线上
+function snapQuad(q, mag, w, h) {
+  const lines = [];
+  for (let i = 0; i < 4; i++) {
+    const a = q[i], b = q[(i + 1) % 4], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+    const nx = -dy / L, ny = dx / L;               // 顺时针排列时，这个法线指向四边形内部
+    let bestO = 0, bestV = -1;
+    for (let o = -4; o <= 8; o += 0.5) {
+      let v = 0;
+      for (let t = 0.12; t <= 0.88; t += 0.02) {
+        const x = Math.floor(a[0] + dx * t + nx * o), y = Math.floor(a[1] + dy * t + ny * o);
+        if (x >= 0 && x < w && y >= 0 && y < h) v += mag[y * w + x];
+      }
+      v *= 1 - Math.abs(o) * 0.015;
+      if (v > bestV) { bestV = v; bestO = o; }
+    }
+    bestO += 1.2;   // 再往里收一点点，免得把桌面的边带进来
+    lines.push([[a[0] + nx * bestO, a[1] + ny * bestO], [b[0] + nx * bestO, b[1] + ny * bestO]]);
+  }
+  const out = [];
+  for (let i = 0; i < 4; i++) { const l0 = lines[(i + 3) % 4], l1 = lines[i]; out.push(lineX(l0[0], l0[1], l1[0], l1[1]) || q[i]); }
+  return out;
+}
+// 返回 [[x,y]×4]（0~1 的比例坐标），找不到返回 null
+function detectQuad(source, sw, sh) {
+  const k = 320 / Math.max(sw, sh), w = Math.max(8, Math.round(sw * k)), h = Math.max(8, Math.round(sh * k)), n = w * h;
+  detCv.width = w; detCv.height = h; detCtx.drawImage(source, 0, 0, w, h);
+  const d = detCtx.getImageData(0, 0, w, h).data;
+  let g = new Float32Array(n);
+  for (let i = 0, j = 0; i < n; i++, j += 4) g[i] = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
+  g = boxBlur(boxBlur(g, w, h), w, h);
+  const cands = [];
+  // 方法 A：纸比背景亮
+  const thr = otsu(g), mA = new Uint8Array(n);
+  for (let i = 0; i < n; i++) mA[i] = g[i] > thr ? 1 : 0;
+  cands.push(evalQuad(largestComponent(mA, w, h), w, h, 0.8));
+  // 方法 B：找一圈闭合的边缘线
+  const mag = new Float32Array(n); let sum = 0;
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x;
+    const gx = g[i - w + 1] + 2 * g[i + 1] + g[i + w + 1] - g[i - w - 1] - 2 * g[i - 1] - g[i + w - 1];
+    const gy = g[i + w - 1] + 2 * g[i + w] + g[i + w + 1] - g[i - w - 1] - 2 * g[i - w] - g[i - w + 1];
+    mag[i] = Math.abs(gx) + Math.abs(gy); sum += mag[i];
+  }
+  // 用几档不同的灵敏度各试一次，取最好的结果
+  const e0 = new Uint8Array(n), edge = new Uint8Array(n), reach = new Uint8Array(n), st = new Int32Array(n), mB = new Uint8Array(n);
+  for (const et of [10, 16, 26, 42]) {
+    for (let i = 0; i < n; i++) e0[i] = mag[i] > et ? 1 : 0;
+    edge.fill(0); reach.fill(0);
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x;
+      edge[i] = e0[i] | e0[i - 1] | e0[i + 1] | e0[i - w] | e0[i + w];
+    }
+    let sp = 0;
+    const seed = p => { if (!edge[p] && !reach[p]) { reach[p] = 1; st[sp++] = p; } };
+    for (let x = 0; x < w; x++) { seed(x); seed((h - 1) * w + x); }
+    for (let y = 0; y < h; y++) { seed(y * w); seed(y * w + w - 1); }
+    while (sp) {
+      const p = st[--sp], x = p % w, y = (p - x) / w;
+      if (x > 0) seed(p - 1); if (x < w - 1) seed(p + 1); if (y > 0) seed(p - w); if (y < h - 1) seed(p + w);
+    }
+    for (let i = 0; i < n; i++) mB[i] = reach[i] ? 0 : 1;
+    cands.push(evalQuad(largestComponent(mB, w, h), w, h, 2.2));
+  }
+  detectQuad.last = cands;
+  let best = null;
+  for (const c of cands) if (c && (!best || c.score > best.score)) best = c;
+  if (!best) return null;
+  return snapQuad(best.q, mag, w, h).map(p => [Math.min(1, Math.max(0, p[0] / w)), Math.min(1, Math.max(0, p[1] / h))]);
+}
+const fullCorners = () => [[0, 0], [1, 0], [1, 1], [0, 1]];
+const isFull = c => c.every((p, i) => p[0] === fullCorners()[i][0] && p[1] === fullCorners()[i][1]);
+
+/* ================= 拉正透视 ================= */
+function warp(src, corners, snap) {
+  const sw = src.width, sh = src.height, s = src.data;
+  const P = corners.map(p => [p[0] * sw, p[1] * sh]);
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  let W = Math.max(dist(P[0], P[1]), dist(P[3], P[2])), H = Math.max(dist(P[0], P[3]), dist(P[1], P[2]));
+  if (snap) {   // 比例很接近 A4 时，按 A4 比例输出
+    const r = H / W;
+    if (Math.abs(r / 1.4142 - 1) < 0.04) H = W * 1.4142; else if (Math.abs(r * 1.4142 - 1) < 0.04) W = H * 1.4142;
+  }
+  const k = Math.min(1, MAXOUT / Math.max(W, H));
+  W = Math.max(8, Math.round(W * k)); H = Math.max(8, Math.round(H * k));
+  const [x0, y0] = P[0], [x1, y1] = P[1], [x2, y2] = P[2], [x3, y3] = P[3];
+  const dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3;
+  const den = dx1 * dy2 - dy1 * dx2 || 1e-9;
+  const g = (sx * dy2 - dx2 * sy) / den, hh = (dx1 * sy - sx * dy1) / den;
+  const a = x1 - x0 + g * x1, b = x3 - x0 + hh * x3, c = x0, d = y1 - y0 + g * y1, e = y3 - y0 + hh * y3, f = y0;
+  const out = new ImageData(W, H), o = out.data, mx = sw - 1, my = sh - 1;
+  for (let y = 0, oi = 0; y < H; y++) {
+    const v = (y + 0.5) / H;
+    for (let x = 0; x < W; x++, oi += 4) {
+      const u = (x + 0.5) / W, dn = g * u + hh * v + 1;
+      let fx = (a * u + b * v + c) / dn - 0.5, fy = (d * u + e * v + f) / dn - 0.5;
+      if (fx < 0) fx = 0; else if (fx > mx) fx = mx;
+      if (fy < 0) fy = 0; else if (fy > my) fy = my;
+      const ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy;
+      const ix1 = ix < mx ? ix + 1 : ix, iy1 = iy < my ? iy + 1 : iy;
+      const p00 = (iy * sw + ix) * 4, p01 = (iy * sw + ix1) * 4, p10 = (iy1 * sw + ix) * 4, p11 = (iy1 * sw + ix1) * 4;
+      const w00 = (1 - tx) * (1 - ty), w01 = tx * (1 - ty), w10 = (1 - tx) * ty, w11 = tx * ty;
+      o[oi] = s[p00] * w00 + s[p01] * w01 + s[p10] * w10 + s[p11] * w11;
+      o[oi + 1] = s[p00 + 1] * w00 + s[p01 + 1] * w01 + s[p10 + 1] * w10 + s[p11 + 1] * w11;
+      o[oi + 2] = s[p00 + 2] * w00 + s[p01 + 2] * w01 + s[p10 + 2] * w10 + s[p11 + 2] * w11;
+      o[oi + 3] = 255;
+    }
+  }
+  return out;
+}
+
+/* ================= 增强（去阴影、提亮纸张、加深文字） ================= */
+function enhance(im, mode) {
+  if (mode === 'orig') return;
+  const W = im.width, H = im.height, d = im.data;
+  const cell = Math.max(8, Math.round(Math.max(W, H) / 50)), gw = Math.ceil(W / cell), gh = Math.ceil(H / cell);
+  let grid = new Float32Array(gw * gh * 3); const hist = new Uint32Array(768);
+  // 每个小格估一个"纸张底色"（较亮的那部分像素）
+  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+    hist.fill(0); let cnt = 0;
+    const yE = Math.min(H, (gy + 1) * cell), xE = Math.min(W, (gx + 1) * cell);
+    for (let y = gy * cell; y < yE; y += 2) for (let x = gx * cell; x < xE; x += 2) {
+      const i = (y * W + x) * 4; hist[d[i]]++; hist[256 + d[i + 1]]++; hist[512 + d[i + 2]]++; cnt++;
+    }
+    const target = cnt * 0.2;
+    for (let c = 0; c < 3; c++) {
+      let acc = 0, v = 255;
+      for (; v > 0; v--) { acc += hist[c * 256 + v]; if (acc >= target) break; }
+      grid[(gy * gw + gx) * 3 + c] = v;
+    }
+  }
+  // 太暗的格子（大块深色图案）不要被硬拉成白色
+  for (let c = 0; c < 3; c++) {
+    const vals = []; for (let i = c; i < grid.length; i += 3) vals.push(grid[i]);
+    vals.sort((a, b) => a - b);
+    const floor = Math.max(40, vals[Math.floor(vals.length * 0.75)] * 0.4);
+    for (let i = c; i < grid.length; i += 3) if (grid[i] < floor) grid[i] = floor;
+  }
+  const pass = (fn) => {
+    const o = new Float32Array(grid.length);
+    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) for (let c = 0; c < 3; c++) {
+      let acc = fn === 'max' ? 0 : 0, k = 0;
+      for (let yy = Math.max(0, y - 1); yy <= Math.min(gh - 1, y + 1); yy++)
+        for (let xx = Math.max(0, x - 1); xx <= Math.min(gw - 1, x + 1); xx++) {
+          const v = grid[(yy * gw + xx) * 3 + c];
+          if (fn === 'max') { if (v > acc) acc = v; } else { acc += v; k++; }
+        }
+      o[(y * gw + x) * 3 + c] = fn === 'max' ? acc : acc / k;
+    }
+    grid = o;
+  };
+  pass('max'); pass('avg'); pass('avg');
+  // 把小格底色平滑放大到整张图
+  const sc = document.createElement('canvas'); sc.width = gw; sc.height = gh;
+  const sid = new ImageData(gw, gh);
+  for (let i = 0, j = 0; i < gw * gh; i++, j += 4) { sid.data[j] = grid[i * 3]; sid.data[j + 1] = grid[i * 3 + 1]; sid.data[j + 2] = grid[i * 3 + 2]; sid.data[j + 3] = 255; }
+  sc.getContext('2d').putImageData(sid, 0, 0);
+  const bc = document.createElement('canvas'); bc.width = W; bc.height = H;
+  const bx = bc.getContext('2d', { willReadFrequently: true });
+  bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = 'high';
+  bx.drawImage(sc, 0, 0, gw * cell, gh * cell);
+  const bg = bx.getImageData(0, 0, W, H).data;
+  bc.width = bc.height = 0;
+  const n = W * H * 4;
+  if (mode === 'color') {
+    const lo = 0.07, sp = 1 / (0.93 - lo);
+    for (let i = 0; i < n; i += 4) {
+      d[i] = (d[i] / (bg[i] || 1) - lo) * sp * 255;
+      d[i + 1] = (d[i + 1] / (bg[i + 1] || 1) - lo) * sp * 255;
+      d[i + 2] = (d[i + 2] / (bg[i + 2] || 1) - lo) * sp * 255;
+    }
+  } else {
+    const bw = mode === 'bw', lo = bw ? 0.48 : 0.12, hi = bw ? 0.86 : 0.92, sp = 1 / (hi - lo);
+    for (let i = 0; i < n; i += 4) {
+      const v = 0.299 * d[i] / (bg[i] || 1) + 0.587 * d[i + 1] / (bg[i + 1] || 1) + 0.114 * d[i + 2] / (bg[i + 2] || 1);
+      let t = (v - lo) * sp; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      if (bw) t = t * t * (3 - 2 * t);
+      d[i] = d[i + 1] = d[i + 2] = t * 255;
+    }
+  }
+}
+
+/* ================= 页面数据 ================= */
+let pages = [];                // {id, orig, ow, oh, corners, auto, edited, filter, out, w, h, thumb}
+let curFilter = localStorage.getItem('filter') || 'bw';
+let warpCache = { key: '', img: null };
+let seq = 0, pending = 0;
+const srcCv = document.createElement('canvas'), srcCtx = srcCv.getContext('2d', { willReadFrequently: true });
+const outCv = document.createElement('canvas'), outCtx = outCv.getContext('2d');
+
+// --- 本机存储（防止 App 被系统关掉后丢页） ---
+let dbP = null;
+function db() {
+  if (!dbP) dbP = new Promise((res, rej) => {
+    const r = indexedDB.open('scanner', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('pages', { keyPath: 'id' });
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  return dbP;
+}
+async function dbDo(mode, fn) {
+  try {
+    const d = await db();
+    return await new Promise((res, rej) => {
+      const tx = d.transaction('pages', mode), rq = fn(tx.objectStore('pages'));
+      tx.oncomplete = () => res(rq && rq.result); tx.onerror = tx.onabort = () => rej(tx.error);
+    });
+  } catch (e) { console.warn('存储失败', e); return null; }
+}
+const strip1 = p => ({ id: p.id, orig: p.orig, ow: p.ow, oh: p.oh, corners: p.corners, auto: p.auto, edited: p.edited, filter: p.filter, out: p.out, w: p.w, h: p.h, thumb: p.thumb });
+const dbPut = p => dbDo('readwrite', s => s.put(strip1(p)));
+const dbDel = id => dbDo('readwrite', s => s.delete(id));
+const dbClear = () => dbDo('readwrite', s => s.clear());
+const dbAll = () => dbDo('readonly', s => s.getAll());
+
+function loadImage(blob) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(blob), img = new Image();
+    img.onload = () => res({ img, url }); img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('图片打不开')); };
+    img.src = url;
+  });
+}
+function drawToSrc(source, w, h) {
+  const k = Math.min(1, MAXSRC / Math.max(w, h));
+  srcCv.width = Math.round(w * k); srcCv.height = Math.round(h * k);
+  srcCtx.drawImage(source, 0, 0, srcCv.width, srcCv.height);
+}
+// 生成扫描结果。调用前如果 srcReady=true，说明原图已经画在 srcCv 上
+async function render(page, srcReady) {
+  const key = page.id + '|' + JSON.stringify(page.corners);
+  let warped = warpCache.key === key ? warpCache.img : null;
+  if (!warped) {
+    if (!srcReady) { const { img, url } = await loadImage(page.orig); drawToSrc(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(url); }
+    const sd = srcCtx.getImageData(0, 0, srcCv.width, srcCv.height);
+    warped = warp(sd, page.corners, (page.auto || page.edited) && !isFull(page.corners));
+    warpCache = { key, img: warped };
+  }
+  const im = new ImageData(new Uint8ClampedArray(warped.data), warped.width, warped.height);
+  enhance(im, page.filter);
+  outCv.width = im.width; outCv.height = im.height; outCtx.putImageData(im, 0, 0);
+  page.out = await toBlob(outCv, 'image/jpeg', 0.86); page.w = im.width; page.h = im.height;
+  const tk = 200 / Math.max(im.width, im.height), tc = document.createElement('canvas');
+  tc.width = Math.round(im.width * tk); tc.height = Math.round(im.height * tk);
+  tc.getContext('2d').drawImage(outCv, 0, 0, tc.width, tc.height);
+  page.thumb = await toBlob(tc, 'image/jpeg', 0.7);
+  for (const k2 of ['_out', '_thumb']) if (page[k2]) { URL.revokeObjectURL(page[k2]); page[k2] = null; }
+}
+const outURL = p => p._out || (p._out = URL.createObjectURL(p.out));
+const thumbURL = p => p._thumb || (p._thumb = URL.createObjectURL(p.thumb));
+
+let chain = Promise.resolve();
+function enqueue(job) { pending++; refresh(); chain = chain.then(job).catch(e => { console.error(e); toast('这张处理失败：' + e.message); }).then(() => { pending--; refresh(); }); return chain; }
+
+// source: 已经画在 srcCv 上的原图
+async function addFromSrc() {
+  await tick();
+  const det = detectQuad(srcCv, srcCv.width, srcCv.height);
+  const page = { id: Date.now() * 100 + (seq++ % 100), ow: srcCv.width, oh: srcCv.height, corners: det || fullCorners(), auto: !!det, edited: false, filter: curFilter };
+  page.orig = await toBlob(srcCv, 'image/jpeg', 0.9);
+  await render(page, true);
+  pages.push(page); dbPut(page);
+  if (!det) toast('没认出纸张边缘，已保留整张。点缩略图可以手动调整');
+}
+function addBlob(blob) {
+  return enqueue(async () => { const { img, url } = await loadImage(blob); drawToSrc(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(url); await addFromSrc(); });
+}
+
+/* ================= 主界面 ================= */
+const video = $('video'), stage = $('stage');
+let stream = null, camOK = false;
+function refresh() {
+  const strip = $('strip'); strip.innerHTML = '';
+  pages.forEach((p, i) => {
+    const b = document.createElement('button'); b.className = 'th';
+    b.innerHTML = `<img alt=""><span class="n">${i + 1}</span>`; b.firstChild.src = thumbURL(p);
+    b.onclick = () => openViewer(i); strip.appendChild(b);
+  });
+  for (let i = 0; i < pending; i++) { const b = document.createElement('div'); b.className = 'th'; b.innerHTML = '<div class="spin"></div>'; strip.appendChild(b); }
+  strip.scrollLeft = strip.scrollWidth;
+  const n = pages.length, busy = pending > 0;
+  $('title').textContent = n ? `随手扫 · ${n} 页` : '随手扫';
+  $('btnSave').textContent = n > 1 ? `存到照片（${n} 张）` : '存到照片';
+  $('btnSave').disabled = $('btnPdf').disabled = !n || busy; $('btnClear').disabled = !n || busy;
+  for (const seg of [$('modes')]) for (const b of seg.children) b.classList.toggle('on', b.dataset.f === curFilter);
+}
+let toastT = 0;
+function toast(msg, ms = 2600) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+
+async function startCam() {
+  if (stream || document.hidden) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return noCam('这里用不了实时取景，点下面的按钮用系统相机拍。');
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
+    video.srcObject = stream; await video.play().catch(() => {});
+    camOK = true; $('nocam').hidden = true;
+  } catch (e) {
+    stream = null;
+    noCam(e && e.name === 'NotAllowedError' ? '没有拿到相机权限。可以点下面的按钮用系统相机拍，或到“设置”里允许相机后重新打开。' : '打不开实时取景，点下面的按钮用系统相机拍。');
+  }
+}
+function noCam(msg) { camOK = false; $('nocamMsg').textContent = msg; $('nocam').hidden = false; $('livePoly').setAttribute('points', ''); }
+function stopCam() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; camOK = false; }
+document.addEventListener('visibilitychange', () => { document.hidden ? stopCam() : startCam(); });
+
+function shoot() {
+  if (!camOK || !video.videoWidth) return $('inCam').click();
+  const f = $('flash'); f.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on')));
+  // 先把这一帧抓下来，再排队处理，连拍不会丢帧
+  const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight;
+  c.getContext('2d').drawImage(video, 0, 0);
+  enqueue(async () => { drawToSrc(c, c.width, c.height); c.width = c.height = 0; await addFromSrc(); });
+}
+$('shutter').onclick = shoot;
+$('nocamBtn').onclick = () => $('inCam').click();
+$('btnHD').onclick = () => $('inCam').click();
+$('btnAlbum').onclick = () => $('inAlbum').click();
+for (const id of ['inCam', 'inAlbum']) $(id).onchange = e => { const fs = [...e.target.files]; e.target.value = ''; fs.forEach(addBlob); };
+$('modes').onclick = e => { const f = e.target.dataset.f; if (!f) return; curFilter = f; localStorage.setItem('filter', f); refresh(); };
+
+// 取景时实时画出识别到的纸张边框
+setInterval(() => {
+  const poly = $('livePoly');
+  if (!camOK || !video.videoWidth || pending || !$('viewer').hidden || document.hidden) return poly.setAttribute('points', '');
+  const q = detectQuad(video, video.videoWidth, video.videoHeight);
+  if (!q) return poly.setAttribute('points', '');
+  const r = stage.getBoundingClientRect(), k = Math.min(r.width / video.videoWidth, r.height / video.videoHeight);
+  const w = video.videoWidth * k, h = video.videoHeight * k, ox = (r.width - w) / 2, oy = (r.height - h) / 2;
+  poly.setAttribute('points', q.map(p => (ox + p[0] * w).toFixed(1) + ',' + (oy + p[1] * h).toFixed(1)).join(' '));
+}, 350);
+
+/* ================= 保存 / 导出 ================= */
+function stamp() { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}`; }
+function download(file) { const a = document.createElement('a'), u = URL.createObjectURL(file); a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000); }
+// 返回 'shared' | 'cancel' | 'blocked' | 'downloaded'
+async function shareOrDownload(files) {
+  if (navigator.canShare && navigator.canShare({ files })) {
+    try { await navigator.share({ files }); return 'shared'; }
+    catch (e) { if (e.name === 'AbortError') return 'cancel'; if (e.name === 'NotAllowedError') return 'blocked'; }
+  }
+  files.forEach(download); return 'downloaded';
+}
+function askShare(msg, files) {
+  $('dlgMsg').textContent = msg; $('dialog').hidden = false;
+  $('dlgNo').onclick = () => { $('dialog').hidden = true; };
+  $('dlgYes').onclick = async () => { $('dialog').hidden = true; const r = await shareOrDownload(files); if (r === 'downloaded') toast('已下载'); };
+}
+$('btnSave').onclick = async () => {
+  const s = stamp(), files = pages.map((p, i) => new File([p.out], `扫描_${s}_${String(i + 1).padStart(2, '0')}.jpg`, { type: 'image/jpeg' }));
+  const r = await shareOrDownload(files);
+  if (r === 'blocked') askShare(`${files.length} 张扫描图已准备好`, files);
+  else if (r === 'downloaded') toast('已下载到电脑（在 iPhone 上会弹出“存储图像”）');
+};
+$('btnPdf').onclick = async () => {
+  const pdf = await buildPDF(pages);
+  const file = new File([pdf], `扫描_${stamp()}.pdf`, { type: 'application/pdf' });
+  const r = await shareOrDownload([file]);
+  if (r === 'blocked') askShare(`PDF 已生成：${pages.length} 页，${(file.size / 1048576).toFixed(1)} MB`, [file]);
+  else if (r === 'downloaded') toast('PDF 已下载');
+};
+$('btnClear').onclick = () => {
+  if (!confirm(`清空这 ${pages.length} 页吗？\n（已经存进照片或导出的不受影响）`)) return;
+  pages.forEach(p => { if (p._out) URL.revokeObjectURL(p._out); if (p._thumb) URL.revokeObjectURL(p._thumb); });
+  pages = []; warpCache = { key: '', img: null }; dbClear(); refresh();
+};
+
+// 读 JPEG 头里的宽、高、通道数
+function jpegInfo(u8) {
+  let i = 2;
+  while (i + 9 < u8.length) {
+    if (u8[i] !== 0xFF) { i++; continue; }
+    const m = u8[i + 1];
+    if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC)
+      return { h: (u8[i + 5] << 8) | u8[i + 6], w: (u8[i + 7] << 8) | u8[i + 8], comps: u8[i + 9] };
+    i += 2 + ((u8[i + 2] << 8) | u8[i + 3]);
+  }
+  return null;
+}
+// 把每页的 JPEG 直接装进 PDF（不重新压缩，速度快）
+async function buildPDF(list) {
+  const enc = new TextEncoder(), parts = [], offs = []; let off = 0;
+  const push = x => { const u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); off += u.length; };
+  const begin = n => { offs[n] = off; push(`${n} 0 obj\n`); };
+  const N = list.length;
+  push('%PDF-1.4\n%âãÏÓ\n');
+  begin(1); push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  begin(2); push(`<< /Type /Pages /Count ${N} /Kids [${list.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] >>\nendobj\n`);
+  for (let i = 0; i < N; i++) {
+    const jpg = new Uint8Array(await list[i].out.arrayBuffer()), info = jpegInfo(jpg) || { w: list[i].w, h: list[i].h, comps: 3 };
+    const land = info.w > info.h, pw = land ? 842 : 595, ph = +(pw * info.h / info.w).toFixed(2);
+    const a = 3 + i * 3, content = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+    begin(a); push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 ${a + 2} 0 R >> >> /Contents ${a + 1} 0 R >>\nendobj\n`);
+    begin(a + 1); push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream\nendobj\n`);
+    begin(a + 2); push(`<< /Type /XObject /Subtype /Image /Width ${info.w} /Height ${info.h} /ColorSpace /${info.comps === 1 ? 'DeviceGray' : 'DeviceRGB'} /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);
+    push(jpg); push('\nendstream\nendobj\n');
+  }
+  const total = 3 + N * 3, xref = off;
+  let x = `xref\n0 ${total}\n0000000000 65535 f \n`;
+  for (let n = 1; n < total; n++) x += String(offs[n]).padStart(10, '0') + ' 00000 n \n';
+  push(x + `trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+
+/* ================= 单页查看 / 调整 ================= */
+let vIdx = -1, tmpCorners = null, cropURL = null;
+const cropBox = $('cropBox');
+function openViewer(i) { vIdx = i; $('viewer').hidden = false; setCrop(false); showPage(); }
+function showPage() {
+  const p = pages[vIdx]; if (!p) return closeViewer();
+  $('vTitle').textContent = `第 ${vIdx + 1} / ${pages.length} 页`; $('vImg').src = outURL(p);
+  for (const b of $('vModes').children) b.classList.toggle('on', b.dataset.f === p.filter);
+}
+function closeViewer() { $('viewer').hidden = true; setCrop(false); vIdx = -1; refresh(); }
+async function redo(p) {
+  $('vBusy').hidden = false; await tick(50);
+  try { await render(p, false); dbPut(p); } catch (e) { toast('处理失败：' + e.message); }
+  $('vBusy').hidden = true; showPage();
+}
+$('vBack').onclick = closeViewer;
+$('vDel').onclick = () => {
+  if (!confirm('删除这一页？')) return;
+  const p = pages.splice(vIdx, 1)[0]; dbDel(p.id); closeViewer();
+};
+$('vModes').onclick = e => {
+  const f = e.target.dataset.f, p = pages[vIdx]; if (!f || !p || p.filter === f) return;
+  p.filter = f; curFilter = f; localStorage.setItem('filter', f); redo(p);
+};
+$('vRot').onclick = () => { const p = pages[vIdx], c = p.corners; p.corners = [c[3], c[0], c[1], c[2]]; redo(p); };
+
+function setCrop(on) {
+  $('vImg').hidden = on; cropBox.hidden = !on; $('vNormal').hidden = on; $('vCropBar').hidden = !on;
+  $('vDel').style.visibility = $('vBack').style.visibility = on ? 'hidden' : '';
+  $('loupe').hidden = true;
+  if (!on && cropURL) { URL.revokeObjectURL(cropURL); cropURL = null; $('cImg').removeAttribute('src'); }
+}
+function layoutCrop() {
+  const p = pages[vIdx]; if (!p || cropBox.hidden) return;
+  const r = $('vStage').getBoundingClientRect(), aw = r.width - 56, ah = r.height - 56, k = Math.min(aw / p.ow, ah / p.oh);
+  cropBox.style.width = p.ow * k + 'px'; cropBox.style.height = p.oh * k + 'px';
+}
+function drawCrop() {
+  $('cPoly').setAttribute('points', tmpCorners.map(c => (c[0] * 1000).toFixed(1) + ',' + (c[1] * 1000).toFixed(1)).join(' '));
+  cropBox.querySelectorAll('.hd').forEach(h => { const c = tmpCorners[+h.dataset.i]; h.style.left = c[0] * 100 + '%'; h.style.top = c[1] * 100 + '%'; });
+}
+$('vCrop').onclick = () => {
+  const p = pages[vIdx]; tmpCorners = p.corners.map(c => c.slice());
+  cropURL = URL.createObjectURL(p.orig); $('cImg').src = cropURL;
+  setCropKeep(); layoutCrop(); drawCrop();
+};
+function setCropKeep() { $('vImg').hidden = true; cropBox.hidden = false; $('vNormal').hidden = true; $('vCropBar').hidden = false; $('vDel').style.visibility = $('vBack').style.visibility = 'hidden'; }
+window.addEventListener('resize', layoutCrop);
+$('cCancel').onclick = () => setCrop(false);
+$('cFull').onclick = () => { tmpCorners = fullCorners(); drawCrop(); };
+$('cOk').onclick = () => { const p = pages[vIdx]; p.corners = tmpCorners; p.edited = true; setCrop(false); redo(p); };
+
+function drawLoupe(c, ev) {
+  const lp = $('loupe'), img = $('cImg'); if (!img.naturalWidth) return;
+  const st = $('vStage').getBoundingClientRect(), onLeft = ev.clientX - st.left < st.width / 2 && ev.clientY - st.top < 170;
+  lp.style.left = onLeft ? 'auto' : '10px'; lp.style.right = onLeft ? '10px' : 'auto'; lp.hidden = false;
+  const g = lp.getContext('2d'), R = Math.max(img.naturalWidth, img.naturalHeight) * 0.045;
+  g.fillStyle = '#000'; g.fillRect(0, 0, 240, 240);
+  g.drawImage(img, c[0] * img.naturalWidth - R, c[1] * img.naturalHeight - R, R * 2, R * 2, 0, 0, 240, 240);
+  g.strokeStyle = '#3b82f6'; g.lineWidth = 3; g.beginPath(); g.moveTo(120, 96); g.lineTo(120, 144); g.moveTo(96, 120); g.lineTo(144, 120); g.stroke();
+}
+cropBox.querySelectorAll('.hd').forEach(h => {
+  const move = ev => {
+    const r = cropBox.getBoundingClientRect(), c = tmpCorners[+h.dataset.i];
+    c[0] = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)); c[1] = Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height));
+    drawCrop(); drawLoupe(c, ev);
+  };
+  h.addEventListener('pointerdown', ev => { ev.preventDefault(); h.setPointerCapture(ev.pointerId); h.onpointermove = move; move(ev); });
+  const end = () => { h.onpointermove = null; $('loupe').hidden = true; };
+  h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+});
+
+/* ================= 启动 ================= */
+(async () => {
+  refresh();
+  const saved = await dbAll();
+  if (saved && saved.length) { pages = saved.sort((a, b) => a.id - b.id).concat(pages); refresh(); }
+  startCam();
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
