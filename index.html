@@ -36,10 +36,28 @@ header .t{font-size:17px;font-weight:600;white-space:nowrap}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
 #flash.on{opacity:.8;transition:none}
 .big{background:#3b82f6;color:#fff;font-size:17px;font-weight:600;padding:14px 28px;border-radius:14px}
-#strip{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;height:92px;flex:none;-webkit-overflow-scrolling:touch}
+#strip{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;height:100px;flex:none;-webkit-overflow-scrolling:touch}
 #strip:empty::after{content:"拍好的页面会出现在这里，点一下可以调整";color:#6b7480;font-size:13px;margin:auto}
-.th{position:relative;flex:none;width:58px;height:76px;border-radius:6px;overflow:hidden;background:#23282f}
+.th{position:relative;flex:none;width:66px;height:84px;border-radius:6px;overflow:hidden;background:#23282f}
 .th img{width:100%;height:100%;object-fit:cover;display:block;background:#fff}
+#strip .th.off img{opacity:.3}
+.th.sel{outline:3px solid #3b82f6;outline-offset:-3px}
+#histBtn{background:#23282f;border-radius:9px;padding:8px 12px;font-size:14px;white-space:nowrap}
+#hist{background:#111418;z-index:4}
+#hist header button{font-size:16px;padding:8px 6px;color:#60a5fa}
+#hBody{flex:1;min-height:0;overflow-y:auto;padding:0 12px 12px;-webkit-overflow-scrolling:touch}
+#hBody .gh{display:flex;justify-content:space-between;align-items:center;padding:14px 2px 8px;font-size:14px;color:#aeb6c2}
+#hBody .gh button{color:#60a5fa;font-size:14px;padding:2px 4px}
+#hBody .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+#hBody .grid .th{width:auto;height:auto;aspect-ratio:3/4}
+#hEmpty{color:#6b7480;font-size:14px;text-align:center;padding:60px 20px;line-height:1.7}
+.th .ck{position:absolute;right:0;top:0;width:34px;height:34px;display:flex;align-items:flex-start;justify-content:flex-end;padding:3px}
+.th .ck i{width:22px;height:22px;border-radius:50%;background:#3b82f6;border:2px solid #fff;color:#fff;font-style:normal;
+  font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.th.off .ck i{background:rgba(0,0,0,.45);color:transparent}
+#selBar{display:flex;align-items:center;justify-content:space-between;padding:6px 14px 0;font-size:13px;color:#8b94a1;flex:none}
+#selBar button{color:#60a5fa;font-size:14px;padding:4px 2px}
+.ver{font-size:11px;color:#6b7480;font-weight:400;margin-left:6px}
 .th .n{position:absolute;left:3px;bottom:3px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;
   padding:1px 5px;border-radius:8px}
 .spin{position:absolute;inset:0;margin:auto;width:22px;height:22px;border:3px solid #556;border-top-color:#fff;
@@ -50,11 +68,12 @@ header .t{font-size:17px;font-weight:600;white-space:nowrap}
 #shutter{width:70px;height:70px;border-radius:50%;background:#fff;border:5px solid #111418;
   box-shadow:0 0 0 3px #fff}
 #shutter:active{transform:scale(.93)}
-#actions{display:flex;gap:8px;padding:10px 12px 10px;flex:none}
-#actions button{flex:1;height:48px;border-radius:12px;background:#23282f;font-size:15px;font-weight:600}
-#actions button.pri{background:#3b82f6;color:#fff}
-#actions button.sm{flex:0 0 64px;color:#f87171;font-weight:500}
-#actions button:disabled{opacity:.4}
+#actions,.actions{display:flex;gap:8px;padding:10px 12px 10px;flex:none}
+#actions button,.actions button{flex:1;height:48px;border-radius:12px;background:#23282f;font-size:15px;font-weight:600}
+#actions button.pri,.actions button.pri{background:#3b82f6;color:#fff}
+#actions button.sm,.actions button.sm{flex:0 0 64px;font-weight:500}
+#actions button.del,.actions button.del{color:#f87171}
+#actions button:disabled,.actions button:disabled{opacity:.4}
 /* viewer */
 #viewer{background:#111418;z-index:5}
 #viewer header button{font-size:16px;padding:8px 6px;color:#60a5fa}
@@ -80,13 +99,13 @@ header .t{font-size:17px;font-weight:600;white-space:nowrap}
 .tip{font-size:13px;color:#8b94a1}
 /* misc */
 .ghost{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-10px;top:-10px}
-#toast{position:absolute;left:50%;bottom:calc(190px + env(safe-area-inset-bottom));transform:translateX(-50%);
+#toast{position:absolute;left:50%;bottom:calc(230px + env(safe-area-inset-bottom));transform:translateX(-50%);
   background:rgba(0,0,0,.85);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:20;
   opacity:0;transition:opacity .25s;pointer-events:none;max-width:86%;text-align:center}
 #toast.on{opacity:1}
 #dialog{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:28px}
 #dialog .box{background:#23282f;border-radius:16px;padding:22px;width:100%;max-width:340px;text-align:center}
-#dialog p{margin:0 0 18px;font-size:16px;line-height:1.5}
+#dialog p{margin:0 0 18px;font-size:16px;line-height:1.5;white-space:pre-line}
 #dialog .row button{background:#343b45}
 #dialog .row button.pri{background:#3b82f6}
 </style>
@@ -95,7 +114,7 @@ header .t{font-size:17px;font-weight:600;white-space:nowrap}
 
 <div id="main" class="screen">
   <header>
-    <span class="t" id="title">随手扫</span>
+    <span class="t"><button id="histBtn">记录</button><span class="ver">v2</span></span>
     <div class="seg" id="modes">
       <button data-f="bw">黑白</button><button data-f="gray">灰度</button><button data-f="color">彩色</button><button data-f="orig">原图</button>
     </div>
@@ -109,6 +128,7 @@ header .t{font-size:17px;font-weight:600;white-space:nowrap}
     </div>
     <div id="flash"></div>
   </div>
+  <div id="selBar" hidden><span id="selInfo"></span><button id="selAll"></button></div>
   <div id="strip"></div>
   <div id="controls">
     <button class="side" id="btnAlbum">相册</button>
@@ -118,7 +138,21 @@ header .t{font-size:17px;font-weight:600;white-space:nowrap}
   <div id="actions">
     <button class="pri" id="btnSave" disabled>存到照片</button>
     <button id="btnPdf" disabled>导出 PDF</button>
-    <button class="sm" id="btnClear" disabled>清空</button>
+    <button class="sm" id="btnClear" disabled>收起</button>
+  </div>
+</div>
+
+<div id="hist" class="screen" hidden>
+  <header>
+    <button id="hBack">‹ 返回</button>
+    <span class="t" id="hTitle">记录</span>
+    <button id="hAll">全选</button>
+  </header>
+  <div id="hBody"></div>
+  <div class="actions">
+    <button class="pri" id="hSave" disabled>存到照片</button>
+    <button id="hPdf" disabled>导出 PDF</button>
+    <button class="sm del" id="hDel" disabled>删除</button>
   </div>
 </div>
 
@@ -155,7 +189,7 @@ header .t{font-size:17px;font-weight:600;white-space:nowrap}
 <input class="ghost" type="file" id="inCam" accept="image/*" capture="environment" tabindex="-1">
 <input class="ghost" type="file" id="inAlbum" accept="image/*" multiple tabindex="-1">
 <div id="toast"></div>
-<div id="dialog" hidden><div class="box"><p id="dlgMsg"></p><div class="row"><button id="dlgNo">关闭</button><button class="pri" id="dlgYes">保存 / 分享</button></div></div></div>
+<div id="dialog" hidden><div class="box"><p id="dlgMsg"></p><div class="row"><button id="dlgNo"></button><button class="pri" id="dlgYes"></button></div></div></div>
 
 <script>
 'use strict';
@@ -301,7 +335,7 @@ function snapQuad(q, mag, w, h) {
   return out;
 }
 // 返回 [[x,y]×4]（0~1 的比例坐标），找不到返回 null
-function detectQuad(source, sw, sh) {
+function detectQuad(source, sw, sh, precise) {
   const k = 320 / Math.max(sw, sh), w = Math.max(8, Math.round(sw * k)), h = Math.max(8, Math.round(sh * k)), n = w * h;
   detCv.width = w; detCv.height = h; detCtx.drawImage(source, 0, 0, w, h);
   const d = detCtx.getImageData(0, 0, w, h).data;
@@ -313,6 +347,16 @@ function detectQuad(source, sw, sh) {
   const thr = otsu(g), mA = new Uint8Array(n);
   for (let i = 0; i < n; i++) mA[i] = g[i] > thr ? 1 : 0;
   cands.push(evalQuad(largestComponent(mA, w, h), w, h, 0.8));
+  // 方法 C：纸是"又亮又不带颜色"的（适合木纹、彩色桌面）
+  let wv = new Float32Array(n);
+  for (let i = 0, j = 0; i < n; i++, j += 4) {
+    const mx = Math.max(d[j], d[j + 1], d[j + 2]), mn = Math.min(d[j], d[j + 1], d[j + 2]);
+    wv[i] = Math.max(0, mx - 1.6 * (mx - mn));
+  }
+  wv = boxBlur(boxBlur(wv, w, h), w, h);
+  const thrC = otsu(wv), mC = new Uint8Array(n);
+  for (let i = 0; i < n; i++) mC[i] = wv[i] > thrC ? 1 : 0;
+  cands.push(evalQuad(largestComponent(mC, w, h), w, h, 0.8));
   // 方法 B：找一圈闭合的边缘线
   const mag = new Float32Array(n); let sum = 0;
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
@@ -345,7 +389,93 @@ function detectQuad(source, sw, sh) {
   let best = null;
   for (const c of cands) if (c && (!best || c.score > best.score)) best = c;
   if (!best) return null;
-  return snapQuad(best.q, mag, w, h).map(p => [Math.min(1, Math.max(0, p[0] / w)), Math.min(1, Math.max(0, p[1] / h))]);
+  const coarse = snapQuad(best.q, mag, w, h).map(p => [Math.min(1, Math.max(0, p[0] / w)), Math.min(1, Math.max(0, p[1] / h))]);
+  return precise ? refineQuad(coarse, source, sw, sh) : coarse;
+}
+/* ---- 精修：在更清晰的图上，把每条边重新拟合成一条直线（决定了成品正不正） ---- */
+const refCv = document.createElement('canvas'), refCtx = refCv.getContext('2d', { willReadFrequently: true });
+function fitLine(pts) {
+  const n = pts.length; if (n < 10) return null;
+  let best = null, bestC = 0; const step = Math.max(1, Math.floor(n / 3));
+  for (let i = 0; i < n; i++) for (let j = i + step; j < n; j++) {
+    const a = pts[i], b = pts[j], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 1) continue;
+    let c = 0;
+    for (let k = 0; k < n; k++) if (Math.abs((pts[k][0] - a[0]) * dy - (pts[k][1] - a[1]) * dx) / L < 1.5) c += pts[k][2];
+    if (c > bestC) { bestC = c; best = [a, dx / L, dy / L]; }
+  }
+  if (!best) return null;
+  const inl = pts.filter(q => Math.abs((q[0] - best[0][0]) * best[2] - (q[1] - best[0][1]) * best[1]) < 1.5);
+  if (inl.length < 10) return null;
+  let sw = 0, mx = 0, my = 0;
+  for (const q of inl) { sw += q[2]; mx += q[0] * q[2]; my += q[1] * q[2]; }
+  mx /= sw; my /= sw;
+  let sxx = 0, sxy = 0, syy = 0;
+  for (const q of inl) { const x = q[0] - mx, y = q[1] - my; sxx += q[2] * x * x; sxy += q[2] * x * y; syy += q[2] * y * y; }
+  const th = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+  return [[mx, my], [mx + Math.cos(th), my + Math.sin(th)]];
+}
+function refineQuad(corners, source, sw, sh) {
+  const k = Math.min(1, 960 / Math.max(sw, sh)), w = Math.max(8, Math.round(sw * k)), h = Math.max(8, Math.round(sh * k));
+  refCv.width = w; refCv.height = h; refCtx.drawImage(source, 0, 0, w, h);
+  const d = refCtx.getImageData(0, 0, w, h).data; let g = new Float32Array(w * h);
+  for (let i = 0, j = 0; i < w * h; i++, j += 4) g[i] = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
+  g = boxBlur(g, w, h);
+  const samp = (x, y) => {
+    x = x < 0 ? 0 : x > w - 1.001 ? w - 1.001 : x; y = y < 0 ? 0 : y > h - 1.001 ? h - 1.001 : y;
+    const ix = x | 0, iy = y | 0, tx = x - ix, ty = y - iy, p = iy * w + ix;
+    return (g[p] * (1 - tx) + g[p + 1] * tx) * (1 - ty) + (g[p + w] * (1 - tx) + g[p + w + 1] * tx) * ty;
+  };
+  const Q = corners.map(c => [c[0] * w, c[1] * h]), R = 15, lines = [];
+  for (let i = 0; i < 4; i++) {
+    const a = Q[i], b = Q[(i + 1) % 4], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    const pos = [], neg = []; let sp = 0, sn = 0;
+    for (let t = 0.06; t <= 0.94; t += 0.016) {
+      const px = a[0] + dx * t, py = a[1] + dy * t;
+      if (px < 2 || py < 2 || px > w - 3 || py > h - 3) continue;     // 贴着照片边缘的部分没有真正的边可找
+      // 从纸的外侧往里扫，取"最靠外的那条明显边缘"（不是最强的，免得吸到纸里面的文字或图案上）
+      const vs = new Float32Array(2 * R + 1); let bp = 0, bn = 0;
+      for (let o = -R; o <= R; o++) {
+        const v = samp(px + nx * (o + 1.5), py + ny * (o + 1.5)) - samp(px + nx * (o - 1.5), py + ny * (o - 1.5));
+        vs[o + R] = v; if (v > bp) bp = v; if (-v > bn) bn = -v;
+      }
+      const first = (sgn, top) => {
+        const thr = Math.max(5, top * 0.35);
+        for (let q = 1; q < 2 * R; q++) { const v = sgn * vs[q]; if (v >= thr && v >= sgn * vs[q - 1] && v >= sgn * vs[q + 1]) return q - R; }
+        return null;
+      };
+      const op = bp >= 5 ? first(1, bp) : null, on = bn >= 5 ? first(-1, bn) : null;
+      if (op !== null) { const v = vs[op + R]; pos.push([px + nx * op, py + ny * op, Math.min(v, 40)]); sp += v; }
+      if (on !== null) { const v = -vs[on + R]; neg.push([px + nx * on, py + ny * on, Math.min(v, 40)]); sn += v; }
+    }
+    let line = fitLine(sp >= sn ? pos : neg) || [a, b];
+    // 往里收一点点，免得把桌面的边带进来
+    line = line.map(q => [q[0] + nx * 1.5, q[1] + ny * 1.5]);
+    lines.push(line);
+  }
+  const out = [], lim = 0.04 * Math.max(w, h);
+  for (let i = 0; i < 4; i++) {
+    const l0 = lines[(i + 3) % 4], l1 = lines[i], X = lineX(l0[0], l0[1], l1[0], l1[1]);
+    if (!X || Math.hypot(X[0] - Q[i][0], X[1] - Q[i][1]) > lim) return corners;   // 精修结果不可信就用粗略结果
+    out.push([Math.min(1, Math.max(0, X[0] / w)), Math.min(1, Math.max(0, X[1] / h))]);
+  }
+  return out;
+}
+// 根据透视关系算出纸张真实的宽高比（斜着拍也能还原成正的比例）
+function trueAspect(P, sw, sh) {
+  const D = Math.max(sw, sh), c = p => [p[0] - sw / 2, p[1] - sh / 2, 1];
+  const m1 = c(P[0]), m2 = c(P[1]), m3 = c(P[3]), m4 = c(P[2]);
+  const cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const d2 = dt(cr(m2, m4), m3), d3 = dt(cr(m3, m4), m2); if (!d2 || !d3) return null;
+  const k2 = dt(cr(m1, m4), m3) / d2, k3 = dt(cr(m1, m4), m2) / d3;
+  const n2 = [k2 * m2[0] - m1[0], k2 * m2[1] - m1[1], k2 - 1], n3 = [k3 * m3[0] - m1[0], k3 * m3[1] - m1[1], k3 - 1];
+  let f2 = 0.64 * D * D;                                   // 默认按手机主摄的典型视角
+  if (Math.abs(n2[2]) > 0.03 && Math.abs(n3[2]) > 0.03) {
+    const e = -(n2[0] * n3[0] + n2[1] * n3[1]) / (n2[2] * n3[2]);
+    if (e > 0.25 * D * D && e < 2.6 * D * D) f2 = e;
+  }
+  const r2 = ((n2[0] * n2[0] + n2[1] * n2[1]) / f2 + n2[2] * n2[2]) / ((n3[0] * n3[0] + n3[1] * n3[1]) / f2 + n3[2] * n3[2]);
+  return r2 > 0 && isFinite(r2) ? Math.sqrt(r2) : null;
 }
 const fullCorners = () => [[0, 0], [1, 0], [1, 1], [0, 1]];
 const isFull = c => c.every((p, i) => p[0] === fullCorners()[i][0] && p[1] === fullCorners()[i][1]);
@@ -356,9 +486,11 @@ function warp(src, corners, snap) {
   const P = corners.map(p => [p[0] * sw, p[1] * sh]);
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   let W = Math.max(dist(P[0], P[1]), dist(P[3], P[2])), H = Math.max(dist(P[0], P[3]), dist(P[1], P[2]));
-  if (snap) {   // 比例很接近 A4 时，按 A4 比例输出
-    const r = H / W;
-    if (Math.abs(r / 1.4142 - 1) < 0.04) H = W * 1.4142; else if (Math.abs(r * 1.4142 - 1) < 0.04) W = H * 1.4142;
+  if (snap) {
+    const ar = trueAspect(P, sw, sh);            // 真实宽高比
+    if (ar && ar > 0.2 && ar < 5) { if (ar > W / H) W = H * ar; else H = W / ar; }
+    const r = H / W;                             // 很接近 A4 时，按 A4 比例输出
+    if (Math.abs(r / 1.4142 - 1) < 0.05) H = W * 1.4142; else if (Math.abs(r * 1.4142 - 1) < 0.05) W = H * 1.4142;
   }
   const k = Math.min(1, MAXOUT / Math.max(W, H));
   W = Math.max(8, Math.round(W * k)); H = Math.max(8, Math.round(H * k));
@@ -486,7 +618,7 @@ async function dbDo(mode, fn) {
     });
   } catch (e) { console.warn('存储失败', e); return null; }
 }
-const strip1 = p => ({ id: p.id, orig: p.orig, ow: p.ow, oh: p.oh, corners: p.corners, auto: p.auto, edited: p.edited, filter: p.filter, out: p.out, w: p.w, h: p.h, thumb: p.thumb });
+const strip1 = p => ({ id: p.id, orig: p.orig, ow: p.ow, oh: p.oh, corners: p.corners, auto: p.auto, edited: p.edited, filter: p.filter, out: p.out, w: p.w, h: p.h, thumb: p.thumb, arch: !!p.arch, batch: p.batch });
 const dbPut = p => dbDo('readwrite', s => s.put(strip1(p)));
 const dbDel = id => dbDo('readwrite', s => s.delete(id));
 const dbClear = () => dbDo('readwrite', s => s.clear());
@@ -533,8 +665,9 @@ function enqueue(job) { pending++; refresh(); chain = chain.then(job).catch(e =>
 // source: 已经画在 srcCv 上的原图
 async function addFromSrc() {
   await tick();
-  const det = detectQuad(srcCv, srcCv.width, srcCv.height);
-  const page = { id: Date.now() * 100 + (seq++ % 100), ow: srcCv.width, oh: srcCv.height, corners: det || fullCorners(), auto: !!det, edited: false, filter: curFilter };
+  const det = detectQuad(srcCv, srcCv.width, srcCv.height, true);
+  const cur = current(), id = Date.now() * 100 + (seq++ % 100);
+  const page = { id, batch: (cur.length && cur[cur.length - 1].batch) || id, ow: srcCv.width, oh: srcCv.height, corners: det || fullCorners(), auto: !!det, edited: false, filter: curFilter };
   page.orig = await toBlob(srcCv, 'image/jpeg', 0.9);
   await render(page, true);
   pages.push(page); dbPut(page);
@@ -547,21 +680,66 @@ function addBlob(blob) {
 /* ================= 主界面 ================= */
 const video = $('video'), stage = $('stage');
 let stream = null, camOK = false;
-function refresh() {
-  const strip = $('strip'); strip.innerHTML = '';
-  pages.forEach((p, i) => {
-    const b = document.createElement('button'); b.className = 'th';
-    b.innerHTML = `<img alt=""><span class="n">${i + 1}</span>`; b.firstChild.src = thumbURL(p);
-    b.onclick = () => openViewer(i); strip.appendChild(b);
-  });
-  for (let i = 0; i < pending; i++) { const b = document.createElement('div'); b.className = 'th'; b.innerHTML = '<div class="spin"></div>'; strip.appendChild(b); }
-  strip.scrollLeft = strip.scrollWidth;
-  const n = pages.length, busy = pending > 0;
-  $('title').textContent = n ? `随手扫 · ${n} 页` : '随手扫';
-  $('btnSave').textContent = n > 1 ? `存到照片（${n} 张）` : '存到照片';
-  $('btnSave').disabled = $('btnPdf').disabled = !n || busy; $('btnClear').disabled = !n || busy;
-  for (const seg of [$('modes')]) for (const b of seg.children) b.classList.toggle('on', b.dataset.f === curFilter);
+const current = () => pages.filter(p => !p.arch);       // 这一次正在扫的
+const archived = () => pages.filter(p => p.arch);       // 收进"记录"里的
+const isSel = p => p.sel !== false;
+const selected = () => current().filter(isSel);
+const hSel = new Set();                                  // "记录"页里勾选的
+function makeThumb(p, label, cls, onOpen, onToggle) {
+  const b = document.createElement('div'); b.className = 'th ' + cls;
+  b.innerHTML = `<img alt=""><span class="n">${label}</span><span class="ck"><i>✓</i></span>`; b.firstChild.src = thumbURL(p);
+  b.onclick = onOpen; b.lastChild.onclick = e => { e.stopPropagation(); onToggle(); };
+  return b;
 }
+function refresh(keepScroll) {
+  const strip = $('strip'), x = strip.scrollLeft, cur = current(); strip.innerHTML = '';
+  cur.forEach((p, i) => strip.appendChild(makeThumb(p, i + 1, isSel(p) ? '' : 'off', () => openViewer(cur, i), () => { p.sel = !isSel(p); refresh(true); })));
+  for (let i = 0; i < pending; i++) { const b = document.createElement('div'); b.className = 'th'; b.innerHTML = '<div class="spin"></div>'; strip.appendChild(b); }
+  strip.scrollLeft = keepScroll ? x : strip.scrollWidth;
+  const n = cur.length, k = selected().length, busy = pending > 0, na = archived().length;
+  $('histBtn').textContent = na ? `记录（${na}）` : '记录';
+  $('selBar').hidden = !n;
+  $('selInfo').textContent = `已选 ${k} / ${n} 页 · 点右上角的 ✓ 选择`;
+  $('selAll').textContent = k === n ? '全不选' : '全选';
+  $('btnSave').textContent = k ? `存到照片（${k} 张）` : '存到照片';
+  $('btnPdf').textContent = k ? `导出 PDF（${k} 页）` : '导出 PDF';
+  $('btnSave').disabled = $('btnPdf').disabled = !k || busy; $('btnClear').disabled = !n || busy;
+  for (const b of $('modes').children) b.classList.toggle('on', b.dataset.f === curFilter);
+  if (!$('hist').hidden) renderHist();
+}
+$('selAll').onclick = () => { const cur = current(), all = selected().length === cur.length; cur.forEach(p => p.sel = !all); refresh(true); };
+
+/* ================= 记录（以前扫过的都在这里） ================= */
+const histSelected = () => archived().filter(p => hSel.has(p.id));
+function renderHist() {
+  const arch = archived(), body = $('hBody'), y = body.scrollTop; body.innerHTML = '';
+  for (const id of [...hSel]) if (!arch.some(p => p.id === id)) hSel.delete(id);
+  const groups = new Map();
+  for (const p of arch) { const key = p.batch || p.id; if (!groups.has(key)) groups.set(key, []); groups.get(key).push(p); }
+  [...groups.entries()].sort((a, b) => b[0] - a[0]).forEach(([key, list]) => {
+    const d = new Date(Math.floor(key / 100)), z = v => String(v).padStart(2, '0'), allOn = list.every(p => hSel.has(p.id));
+    const gh = document.createElement('div'); gh.className = 'gh';
+    gh.innerHTML = `<span>${d.getMonth() + 1}月${d.getDate()}日 ${z(d.getHours())}:${z(d.getMinutes())} · ${list.length} 页</span><button>${allOn ? '取消这组' : '选这组'}</button>`;
+    gh.lastChild.onclick = () => { list.forEach(p => allOn ? hSel.delete(p.id) : hSel.add(p.id)); renderHist(); };
+    const grid = document.createElement('div'); grid.className = 'grid';
+    list.forEach((p, i) => grid.appendChild(makeThumb(p, i + 1, hSel.has(p.id) ? 'sel' : 'off', () => openViewer(list, i), () => { hSel.has(p.id) ? hSel.delete(p.id) : hSel.add(p.id); renderHist(); })));
+    body.appendChild(gh); body.appendChild(grid);
+  });
+  if (!arch.length) body.innerHTML = '<div id="hEmpty">这里还没有记录。<br>扫描的页面导出后，或者点了“收起”，就会保存在这里，<br>以后随时可以再挑几页导出。</div>';
+  body.scrollTop = y;
+  const k = hSel.size;
+  $('hTitle').textContent = arch.length ? `记录 · ${arch.length} 页` : '记录';
+  $('hAll').textContent = arch.length && k === arch.length ? '全不选' : '全选'; $('hAll').style.visibility = arch.length ? '' : 'hidden';
+  $('hSave').textContent = k ? `存到照片（${k} 张）` : '存到照片';
+  $('hPdf').textContent = k ? `导出 PDF（${k} 页）` : '导出 PDF';
+  $('hSave').disabled = $('hPdf').disabled = $('hDel').disabled = !k;
+}
+$('histBtn').onclick = () => { $('hist').hidden = false; renderHist(); };
+$('hBack').onclick = () => { $('hist').hidden = true; };
+$('hAll').onclick = () => { const arch = archived(); if (hSel.size === arch.length) hSel.clear(); else arch.forEach(p => hSel.add(p.id)); renderHist(); };
+$('hSave').onclick = () => exportImages(histSelected(), false);
+$('hPdf').onclick = () => exportPDF(histSelected(), false);
+$('hDel').onclick = () => { const list = histSelected(); if (confirm(`永久删除选中的 ${list.length} 页吗？\n（已经存进照片或导出的不受影响）`)) removePages(list); };
 let toastT = 0;
 function toast(msg, ms = 2600) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 
@@ -618,29 +796,40 @@ async function shareOrDownload(files) {
   }
   files.forEach(download); return 'downloaded';
 }
-function askShare(msg, files) {
-  $('dlgMsg').textContent = msg; $('dialog').hidden = false;
+function dialog(msg, noLabel, yesLabel, onYes) {
+  $('dlgMsg').textContent = msg; $('dlgNo').textContent = noLabel; $('dlgYes').textContent = yesLabel; $('dialog').hidden = false;
   $('dlgNo').onclick = () => { $('dialog').hidden = true; };
-  $('dlgYes').onclick = async () => { $('dialog').hidden = true; const r = await shareOrDownload(files); if (r === 'downloaded') toast('已下载'); };
+  $('dlgYes').onclick = () => { $('dialog').hidden = true; onYes(); };
 }
-$('btnSave').onclick = async () => {
-  const s = stamp(), files = pages.map((p, i) => new File([p.out], `扫描_${s}_${String(i + 1).padStart(2, '0')}.jpg`, { type: 'image/jpeg' }));
+function removePages(list) {
+  for (const p of list) { if (p._out) URL.revokeObjectURL(p._out); if (p._thumb) URL.revokeObjectURL(p._thumb); dbDel(p.id); }
+  pages = pages.filter(p => !list.includes(p)); warpCache = { key: '', img: null }; refresh();
+}
+// 把页面收进"记录"（不删除，以后还能再导出）
+function archive(list, msg) {
+  for (const p of list) { p.arch = true; p.sel = undefined; dbPut(p); }
+  refresh(); if (msg) toast(msg);
+}
+async function exportFiles(files, list, fromMain, readyMsg) {
+  const done = r => {
+    if (r === 'downloaded') toast('已下载到电脑');
+    if ((r === 'shared' || r === 'downloaded') && fromMain) archive(list, r === 'shared' ? '这几页已收进左上角的“记录”，以后还能再导出' : '');
+  };
   const r = await shareOrDownload(files);
-  if (r === 'blocked') askShare(`${files.length} 张扫描图已准备好`, files);
-  else if (r === 'downloaded') toast('已下载到电脑（在 iPhone 上会弹出“存储图像”）');
-};
-$('btnPdf').onclick = async () => {
-  const pdf = await buildPDF(pages);
-  const file = new File([pdf], `扫描_${stamp()}.pdf`, { type: 'application/pdf' });
-  const r = await shareOrDownload([file]);
-  if (r === 'blocked') askShare(`PDF 已生成：${pages.length} 页，${(file.size / 1048576).toFixed(1)} MB`, [file]);
-  else if (r === 'downloaded') toast('PDF 已下载');
-};
-$('btnClear').onclick = () => {
-  if (!confirm(`清空这 ${pages.length} 页吗？\n（已经存进照片或导出的不受影响）`)) return;
-  pages.forEach(p => { if (p._out) URL.revokeObjectURL(p._out); if (p._thumb) URL.revokeObjectURL(p._thumb); });
-  pages = []; warpCache = { key: '', img: null }; dbClear(); refresh();
-};
+  if (r === 'blocked') dialog(readyMsg, '关闭', '保存 / 分享', async () => done(await shareOrDownload(files)));
+  else done(r);
+}
+function exportImages(list, fromMain) {
+  const s = stamp(), files = list.map((p, i) => new File([p.out], `扫描_${s}_${String(i + 1).padStart(2, '0')}.jpg`, { type: 'image/jpeg' }));
+  exportFiles(files, list, fromMain, `${files.length} 张扫描图已准备好`);
+}
+async function exportPDF(list, fromMain) {
+  const pdf = await buildPDF(list), file = new File([pdf], `扫描_${stamp()}.pdf`, { type: 'application/pdf' });
+  exportFiles([file], list, fromMain, `PDF 已生成：${list.length} 页，${(file.size / 1048576).toFixed(1)} MB`);
+}
+$('btnSave').onclick = () => exportImages(selected(), true);
+$('btnPdf').onclick = () => exportPDF(selected(), true);
+$('btnClear').onclick = () => archive(current(), '已收进左上角的“记录”');
 
 // 读 JPEG 头里的宽、高、通道数
 function jpegInfo(u8) {
@@ -680,12 +869,12 @@ async function buildPDF(list) {
 }
 
 /* ================= 单页查看 / 调整 ================= */
-let vIdx = -1, tmpCorners = null, cropURL = null;
+let vIdx = -1, vList = [], tmpCorners = null, cropURL = null;
 const cropBox = $('cropBox');
-function openViewer(i) { vIdx = i; $('viewer').hidden = false; setCrop(false); showPage(); }
+function openViewer(list, i) { vList = list; vIdx = i; $('viewer').hidden = false; setCrop(false); showPage(); }
 function showPage() {
-  const p = pages[vIdx]; if (!p) return closeViewer();
-  $('vTitle').textContent = `第 ${vIdx + 1} / ${pages.length} 页`; $('vImg').src = outURL(p);
+  const p = vList[vIdx]; if (!p) return closeViewer();
+  $('vTitle').textContent = `第 ${vIdx + 1} / ${vList.length} 页`; $('vImg').src = outURL(p);
   for (const b of $('vModes').children) b.classList.toggle('on', b.dataset.f === p.filter);
 }
 function closeViewer() { $('viewer').hidden = true; setCrop(false); vIdx = -1; refresh(); }
@@ -697,13 +886,13 @@ async function redo(p) {
 $('vBack').onclick = closeViewer;
 $('vDel').onclick = () => {
   if (!confirm('删除这一页？')) return;
-  const p = pages.splice(vIdx, 1)[0]; dbDel(p.id); closeViewer();
+  const p = vList[vIdx]; closeViewer(); removePages([p]);
 };
 $('vModes').onclick = e => {
-  const f = e.target.dataset.f, p = pages[vIdx]; if (!f || !p || p.filter === f) return;
+  const f = e.target.dataset.f, p = vList[vIdx]; if (!f || !p || p.filter === f) return;
   p.filter = f; curFilter = f; localStorage.setItem('filter', f); redo(p);
 };
-$('vRot').onclick = () => { const p = pages[vIdx], c = p.corners; p.corners = [c[3], c[0], c[1], c[2]]; redo(p); };
+$('vRot').onclick = () => { const p = vList[vIdx], c = p.corners; p.corners = [c[3], c[0], c[1], c[2]]; redo(p); };
 
 function setCrop(on) {
   $('vImg').hidden = on; cropBox.hidden = !on; $('vNormal').hidden = on; $('vCropBar').hidden = !on;
@@ -712,7 +901,7 @@ function setCrop(on) {
   if (!on && cropURL) { URL.revokeObjectURL(cropURL); cropURL = null; $('cImg').removeAttribute('src'); }
 }
 function layoutCrop() {
-  const p = pages[vIdx]; if (!p || cropBox.hidden) return;
+  const p = vList[vIdx]; if (!p || cropBox.hidden) return;
   const r = $('vStage').getBoundingClientRect(), aw = r.width - 56, ah = r.height - 56, k = Math.min(aw / p.ow, ah / p.oh);
   cropBox.style.width = p.ow * k + 'px'; cropBox.style.height = p.oh * k + 'px';
 }
@@ -721,7 +910,7 @@ function drawCrop() {
   cropBox.querySelectorAll('.hd').forEach(h => { const c = tmpCorners[+h.dataset.i]; h.style.left = c[0] * 100 + '%'; h.style.top = c[1] * 100 + '%'; });
 }
 $('vCrop').onclick = () => {
-  const p = pages[vIdx]; tmpCorners = p.corners.map(c => c.slice());
+  const p = vList[vIdx]; tmpCorners = p.corners.map(c => c.slice());
   cropURL = URL.createObjectURL(p.orig); $('cImg').src = cropURL;
   setCropKeep(); layoutCrop(); drawCrop();
 };
@@ -729,7 +918,7 @@ function setCropKeep() { $('vImg').hidden = true; cropBox.hidden = false; $('vNo
 window.addEventListener('resize', layoutCrop);
 $('cCancel').onclick = () => setCrop(false);
 $('cFull').onclick = () => { tmpCorners = fullCorners(); drawCrop(); };
-$('cOk').onclick = () => { const p = pages[vIdx]; p.corners = tmpCorners; p.edited = true; setCrop(false); redo(p); };
+$('cOk').onclick = () => { const p = vList[vIdx]; p.corners = tmpCorners; p.edited = true; setCrop(false); redo(p); };
 
 function drawLoupe(c, ev) {
   const lp = $('loupe'), img = $('cImg'); if (!img.naturalWidth) return;
